@@ -57,12 +57,12 @@
     main.innerHTML =
       step('01', 'Before you open it', 'Get ready', '<ul class="tight"><li>' + (lec ? 'Finish the lecture video and the notes first.' : 'Finish PhysioEx first: ' + esc(U.px) + '.') + '</li>' +
         '<li>Use a computer with a camera and a microphone, in Chrome, Edge or Safari.</li><li>You may have your own handwritten study page in front of you. Close everything else.</li>' +
-        '<li>This is part of your Mastery Check in Canvas. Keep the Canvas tab open. Its timer keeps running.</li><li><b>Your question appears when you press Begin Defense.</b> Recording starts at the same moment.</li><li><b>One attempt, ' + MIN + ' minutes.</b> You cannot pause or start over.</li>' +
+        '<li>Each Teach-Back is its own quiz in Canvas, 15 minutes in all. Keep the Canvas tab open. Its timer keeps running.</li><li><b>Your question appears when you press Begin Defense.</b> Recording starts at the same moment.</li><li><b>One attempt, ' + MIN + ' minutes.</b> You cannot pause or start over.</li>' +
         '<li>Answer out loud. You can draw on the whiteboard as you explain.</li>' + (lec ? '' : '<li>No calculating is needed. Any numbers are given to you.</li>') +
         '<li>Have an approved accommodation? Contact me before you open it.</li></ul>') +
       /* Nov 28 2026, Scrubs: the Teach-Back link now lives inside the Mastery Check in Canvas, drawn for each student. No name box here. */
-      step('02', 'Open it', 'Open it from Canvas', '<ul class="tight"><li>Go to Canvas and start the Mastery Check for this unit.</li><li>The ' + (lec ? 'Lecture' : 'Lab') + ' Teach-Back question has your link. Press it, then press Begin Defense.</li></ul>') +
-      step('03', 'Turn it in', 'After you finish', '<ul class="tight"><li>Press Finish, then download your video.</li><li>Go back to your Mastery Check tab in Canvas and upload the video to the ' + (lec ? 'Lecture' : 'Lab') + ' Teach-Back question.</li></ul>') +
+      step('02', 'Open it', 'Open it from Canvas', '<ul class="tight"><li>New to the tool? Do the Practice Teach-Back in Canvas first. It is not graded.</li><li>Go to Canvas and start the ' + (lec ? 'Lecture' : 'Lab') + ' Teach-Back quiz for this unit.</li><li>The question has your link. Press it, then press Begin Defense.</li></ul>' + submit(lec ? 'lecture' : 'lab', 'Open this Teach-Back in Canvas', 'Due ' + D.dueText(U) + '.')) +
+      step('03', 'Turn it in', 'After you finish', '<ul class="tight"><li>Press Finish, then download your video.</li><li>Go back to your Canvas tab, upload the video to the question, and submit.</li></ul>') +
       /* Nov 28 2026, Scrubs: Teach-Backs are straight points, 25 each. No 70 to 100 percent levels. */
       '<section class="card"><p class="kicker">How it is graded</p><h2>25 points</h2><p>You earn points for what you teach correctly. A full answer does these things:</p><ul class="tight">' +
       (lec ? ['Names the right structures and says which way each change goes.',
@@ -71,30 +71,27 @@
         : ['Says what happens: which way each result moves, or what is high, low or in range.',
         'Explains why, using the physiology the experiment shows.',
         'Gets the prediction or interpretation right and connects it to a real person.']).map(function (x) { return '<li>' + x + '</li>'; }).join('') +
-      '</ul><p class="note">This Teach-Back is 25 of the 100 points in your Mastery Check.</p></section>' + others('demo-teachback.html', '&part=' + part) + sig();
+      '</ul><p class="note">Each unit is 120 points: Mastery Check 50, Lecture Teach-Back 25, Lab Teach-Back 25, Discussion 20.</p></section>' + others('demo-teachback.html', '&part=' + part) + sig();
   }
 
   /* ---------------- DISCUSSION ---------------- */
   if (page === 'discussion') {
+    /* Nov 28 2026, Scrubs: the discussion is about how the student learned, not about the physiology. */
     document.title = U.name + ': Discussion · BIO 005 Human Physiology';
-    band(U.name + ' · Discussion', 'Unit <span>discussion</span>', 'One question about the physiology and one about your own learning. Then two replies.', ['One post', 'Two graded replies', '20 points']);
+    band(U.name + ' · Discussion', 'Unit <span>discussion</span>', 'Three questions about how you learned this unit. Then two replies.', ['One post', 'Two graded replies', '20 points']);
     main.innerHTML =
-      step('01', 'Post', 'Answer both questions', '<h3>The physiology</h3><p class="ask">' + esc(U.disc.q) + '</p><ul class="tight"><li>Explain it in your own words, step by step: what changes, what that causes, and why.</li></ul>' +
-        '<h3>Your learning</h3><p class="ask">' + esc(U.disc.meta) + '</p>' +
+      step('01', 'Post', 'Answer all three in one post', '<p>This is about how you learned, not about the physiology. Use your own words.</p><ol class="tight">' + U.disc.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>' +
         '<p class="note">Do not post your Teach-Back questions or your answers to them.</p>') +
-      step('02', 'Reply', 'Reply to two classmates', '<p>Two replies, and both are graded.</p><ul class="tight"><li>Add one step they left out, correct a step, or ask about a step that is not clear to you.</li><li>Say what you will take from the way they learned it.</li></ul>') +
+      step('02', 'Reply', 'Reply to two classmates', '<p>Two replies, and both are graded.</p><ul class="tight"><li>Say what you will take from the way they studied.</li><li>Offer one suggestion, or ask one question about how they did it.</li></ul>') +
       step('03', 'Turn it in', 'Where it goes', '<p>You see other posts after you post.</p>' + submit('discussion', 'Open the discussion in Canvas', 'Due ' + D.dueText(U) + '. Up to 24 hours late earns half credit. After that it earns a zero.')) +
-      levels(['You answer both questions in your own words, the physiology is correct, and you make two replies.',
-        'Your explanation shows cause and effect in order, and each reply says something specific about the classmate’s post.',
-        'Your learning part names a specific mistake and a specific fix, and one reply adds a correct step to a classmate’s explanation.',
-        'You connect your topic to another unit, and you answer any question asked on your own post.'], 'Discussion levels', 'Each level includes everything in the lower levels.') + others('demo-discussion.html') + sig();
+      others('demo-discussion.html') + sig();
   }
 
   /* ---------------- OVERVIEW ---------------- */
   if (page === 'overview') {
     $('duelist').innerHTML = D.UNITS.map(function (u) { return '<tr><th scope="row">' + esc(u.name) + '</th><td>' + esc(D.dueText(u).replace(' at ' + D.DUE_TIME, '')) + '</td></tr>'; }).join('');
     $('unitlist').innerHTML = D.UNITS.map(function (u) {
-      return '<li><b>' + esc(u.name) + '</b><a target="_top" href="learning-guide-new-units.html?unit=' + u.id + '">Open this unit</a></li>'; }).join('');
+      return '<li><b>' + esc(u.name) + '</b><a target="_top" href="demo-study.html?unit=' + u.id + '">Study guide</a></li>'; }).join('');
   }
 
   /* print */
