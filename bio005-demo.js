@@ -59,7 +59,8 @@
         '<li>Use a computer with a camera and a microphone, in Chrome, Edge or Safari.</li><li>You may have your own handwritten study page in front of you. Close everything else.</li>' +
         '<li>Each Teach-Back is its own quiz in Canvas, 15 minutes in all. Keep the Canvas tab open. Its timer keeps running.</li><li><b>Your question appears when you press Begin Defense.</b> Recording starts at the same moment.</li><li><b>One attempt, ' + MIN + ' minutes.</b> You cannot pause or start over.</li>' +
         '<li>Answer out loud. You can draw on the whiteboard as you explain.</li>' + (lec ? '' : '<li>No calculating is needed. Any numbers are given to you.</li>') +
-        '<li>Have an approved accommodation? Contact me before you open it.</li></ul>') +
+        '<li>Have an approved accommodation? Contact me before you open it.</li></ul>' +
+        '<h3>Any one of these is a zero</h3><ul class="tight"><li><b>Earbuds or headphones.</b> Your face and both ears must be in view.</li><li><b>More than one screen.</b> No second monitor, phone or tablet.</li><li><b>Speaking without drawing and teaching.</b> Draw on the whiteboard as you explain.</li></ul>') +
       /* Nov 28 2026, Scrubs: the Teach-Back link now lives inside the Mastery Check in Canvas, drawn for each student. No name box here. */
       step('02', 'Open it', 'Open it from Canvas', '<ul class="tight"><li>New to the tool? Do the Practice Teach-Back in Canvas first. It is not graded.</li><li>Go to Canvas and start the ' + (lec ? 'Lecture' : 'Lab') + ' Teach-Back quiz for this unit.</li><li>The question has your link. Press it, then press Begin Defense.</li></ul>' + submit(lec ? 'lecture' : 'lab', 'Open this Teach-Back in Canvas', 'Due ' + D.dueText(U) + '.')) +
       step('03', 'Turn it in', 'After you finish', '<ul class="tight"><li>Press Finish, then download your video.</li><li>Go back to your Canvas tab, upload the video to the question, and submit.</li></ul>') +
