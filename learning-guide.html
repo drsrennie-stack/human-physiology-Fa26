@@ -97,6 +97,19 @@ html,body{margin:0;background:var(--page);color:var(--deep);font-family:"Plus Ja
 #wkList .pc{font-size:11px;font-weight:800;color:var(--mute,#414B5C);margin-left:6px}
 @media print{.plan{box-shadow:none}.plan button.clr{display:none}}
 /* Nov 8 2026: Done checks inside the pre-work and assignment rows, and the pace card */
+/* Nov 28 2026: the graded row is a dark band so it stands apart; Start here marker on the study guide */
+.row.graded{background:#060B1A;border-color:#060B1A;box-shadow:0 10px 24px rgba(6,11,26,.28)}
+.row.graded .q{background:#060B1A}
+.row.graded .q .n{color:#E3C27D}
+.row.graded .want{color:#E3C27D;font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.row.graded .q h2,.row.graded .q h2 .big,.row.graded .q p.d{color:#fff}
+.row.graded .ls li.ck label{color:#fff}
+.row.graded .ls a:focus-visible,.row.graded input:focus-visible{outline:3px solid #E3C27D;outline-offset:2px}
+.ls li.starthere{display:flex;justify-content:flex-start}
+.starthere .tag{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:#7A2E24;color:#fff;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;animation:starthop 1.1s ease-in-out infinite}
+.starthere .tag svg{width:14px;height:14px}
+@keyframes starthop{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@media print{.row.graded,.row.graded .q{background:none;border-color:#000}.row.graded .want,.row.graded .q .n,.row.graded .q h2,.row.graded .q h2 .big,.row.graded .q p.d,.row.graded .ls li.ck label{color:#000}.starthere .tag{background:none;color:#000;border:1px solid #000;animation:none}}
 .row.wide{grid-template-columns:minmax(0,8fr) minmax(0,12fr)}@media (max-width:980px){.row.wide{grid-template-columns:minmax(0,1fr)}}
 .ls li.opt{margin:8px 0 0;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .ls li.ck{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
@@ -219,8 +232,8 @@ html,body{margin:0;background:var(--page);color:var(--deep);font-family:"Plus Ja
       + (pill ? '<span class="pill ' + ({ 'Required': 'req', 'Recommended': 'rec', 'Pre-work': 'pre', 'Reference': 'ref' }[pill] || '') + '">' + esc(pill) + '</span>' : '')
       + '<span class="ar" aria-hidden="true">' + (ext ? '&#8599;' : '&#8594;') + '</span>' + (ext ? '<span class="sr"> (opens in a new tab)</span>' : '') + '</a></li>';
   }
-  function ROW(n, tint, wantTxt, big, rest, desc, links, wide) {
-    return '<section class="row ' + tint + (n < 3 || wide ? ' wide' : '') + '" aria-labelledby="q' + n + '"><div class="q"><span class="n" aria-hidden="true">' + n + '</span>'
+  function ROW(n, tint, wantTxt, big, rest, desc, links, wide, extra) {
+    return '<section class="row ' + tint + (n < 3 || wide ? ' wide' : '') + (extra ? ' ' + extra : '') + '" aria-labelledby="q' + n + '"><div class="q"><span class="n" aria-hidden="true">' + n + '</span>'
       + '<div><p class="want">' + esc(wantTxt) + '</p><h2 id="q' + n + '"><span class="big">' + esc(big) + '</span>' + esc(rest) + '</h2></div>'
       + '<p class="d">' + esc(desc) + '</p></div><ul class="ls">' + links.join('') + '</ul></section>';
   }
@@ -252,7 +265,7 @@ html,body{margin:0;background:var(--page);color:var(--deep);font-family:"Plus Ja
     if (w.pathway) {
       /* Nov 28 2026, Scrubs: from Blood Vessels on, two graded items a unit. The two Teach-Backs are inside the Mastery Check. PhysioEx is the lab and is not graded here. */
       var uid = UNIT_ID[w.wk], x;
-x = it('Mastery Check, 100 points', window.B5DEMO ? window.B5DEMO.canvas(uid, 'mastery') : w.mastery, 'target', 'g', 'Required', 'mastery2'); x.time = '25 questions, then a Lecture Teach-Back and a Lab Teach-Back. 60 minutes, one attempt'; a.push(x);
+x = it('Mastery Check, 100 points: go to Canvas', window.B5DEMO ? window.B5DEMO.canvas(uid, 'mastery') : w.mastery, 'target', 'g', 'Required', 'mastery2'); x.time = '25 questions, then a Lecture Teach-Back and a Lab Teach-Back. 60 minutes, one attempt'; a.push(x);
       x = it('Discussion, 20 points', 'demo-discussion.html?unit=' + uid, 'chat', 't', 'Required', 'disc2'); x.time = 'one post and two graded replies'; a.push(x);
     } else {
       a.push(T(it('Rx Cards for this topic', A.rx + '?week=' + w.wk, 'cards', 't', 'Required', 'Rx Cards this week'), w, 'rx'));
@@ -405,13 +418,14 @@ x = it('Mastery Check, 100 points', window.B5DEMO ? window.B5DEMO.canvas(uid, 'm
       /* Nov 28 2026, Scrubs: lecture material, PhysioEx, an optional study guide, then four graded items. Every link once. */
       var uid = UNIT_ID[w.wk], pdfs = tn.map(function (n) { return L('Notes to print (PDF)' + (tn.length > 1 ? ': ' + n.label : ''), n.pdf, 'print', '', 'Reference'); });
       rows = unitHead(w)
-        + ROW(1, 't1', 'Do this first', 'Lecture material', '', 'Watch the lecture and read the written notes. The Mastery Check questions and your Lecture Teach-Back both come from them.', preWork(w).map(function (x) { return CK(x, w.wk); }).concat(['<li class="opt">If you want them</li>'], pdfs))
+        + ROW(1, 't1', 'Learn it', 'Lecture material', '', 'Watch the lecture and read the written notes. The Mastery Check questions and your Lecture Teach-Back both come from them.', preWork(w).map(function (x) { return CK(x, w.wk); }).concat(['<li class="opt">If you want them</li>'], pdfs))
         + ROW(2, 't4', 'Then the lab', 'PhysioEx', '', 'Run these in Mastering A&P. They are not graded here. Your Lab Teach-Back comes from them.', labWork(w).map(function (x) { return CK(x, w.wk); }))
-        + ROW(3, 't5', 'If it helps you', 'Study guide', '', 'What to be able to explain from the lecture and from PhysioEx. Optional, and not turned in.', [
+        + ROW(3, 't5', 'Before the lecture', 'Study guide', '', 'It lists what to be able to explain from the lecture and from PhysioEx. Optional, and not turned in.', [
+            '<li class="starthere"><span class="tag">Start here <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v15M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>',
             L('Study guide for this unit', 'demo-study.html?unit=' + uid, 'target', 'g', 'Recommended'),
             L('Rx Cards for this unit', A.rx + '?week=' + w.wk + '&only=1', 'cards', 't', 'Reference'),
             L('Practice exam for this unit', w.practice, 'exam', 'g', 'Reference')])
-        + ROW(4, 't2', 'Graded', 'Two things to turn in', '', 'These two are your grade for the unit: 120 points. Inside the Mastery Check, the two Teach-Backs count as much as the 25 questions, and you cannot see a Teach-Back question ahead of time.', assignments(w).map(function (x) { return CK(x, w.wk); }), true)
+        + ROW(4, 't2', 'Graded', 'Two things to turn in', '', 'These two are your grade for the unit: 120 points. Inside the Mastery Check, the two Teach-Backs count as much as the 25 questions, and you cannot see a Teach-Back question ahead of time.', assignments(w).map(function (x) { return CK(x, w.wk); }), true, 'graded')
         + ROW(5, 't6', 'Need', 'Help', ' with something?', 'Everything is online, so questions go on the Virtual Office board where the whole class can read the answer.', [
             L('Virtual Office, the question board', D.virtualOffice, 'chat', 't'),
             L('How the rest of the course works', 'demo-overview.html', 'doc', ''),

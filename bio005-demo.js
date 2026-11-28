@@ -63,15 +63,15 @@
       step('02', 'Open it', 'Open your Teach-Back', '<p>Type your name the way it appears in Canvas.</p><div class="form noprint"><div><label for="nm">Your first and last name</label><input type="text" id="nm" autocomplete="name"></div>' +
         '<div><button type="button" class="btn" id="go">Get my Teach-Back</button></div></div><div id="out" tabindex="-1" aria-live="polite"></div>', 'keep') +
       step('03', 'Turn it in', 'After you finish', '<ul class="tight"><li>Press Finish, then download your video.</li><li>Go back to your Mastery Check tab in Canvas and upload the video to the ' + (lec ? 'Lecture' : 'Lab') + ' Teach-Back question.</li></ul>') +
-      levels(lec ? ['You name the right structures and say which way the main change goes.',
-        'You explain cause and effect in order: what changes, what that causes, and why.',
-        'Your answer to the problem is correct and complete.',
-        'You connect it to a related mechanism, or you say what would change your answer.']
-        : ['You say what happens: which way each result moves, or what is high, low or in range.',
-        'You explain why, using the physiology the experiment shows.',
-        'Your prediction or interpretation is correct and complete, and you connect it to a real person.',
-        'You say what the result cannot tell you, or how another condition would change it.'],
-        (lec ? 'Lecture' : 'Lab') + ' Teach-Back levels', 'Each level includes everything in the lower levels. Your score is the highest level your answer shows.') + others('demo-teachback.html', '&part=' + part) + sig();
+      /* Nov 28 2026, Scrubs: Teach-Backs are straight points, 25 each. No 70 to 100 percent levels. */
+      '<section class="card"><p class="kicker">How it is graded</p><h2>25 points</h2><p>You earn points for what you teach correctly. A full answer does these things:</p><ul class="tight">' +
+      (lec ? ['Names the right structures and says which way each change goes.',
+        'Explains cause and effect in order: what changes, what that causes, and why.',
+        'Gets the problem right and finishes it.']
+        : ['Says what happens: which way each result moves, or what is high, low or in range.',
+        'Explains why, using the physiology the experiment shows.',
+        'Gets the prediction or interpretation right and connects it to a real person.']).map(function (x) { return '<li>' + x + '</li>'; }).join('') +
+      '</ul><p class="note">This Teach-Back is 25 of the 100 points in your Mastery Check.</p></section>' + others('demo-teachback.html', '&part=' + part) + sig();
     $('go').addEventListener('click', function () {
       var nm = $('nm').value.trim(), out = $('out');
       if (D.norm(nm).length < 4 || nm.indexOf(' ') < 0) { out.innerHTML = '<p class="err">Type your first and last name, the way it appears in Canvas.</p>'; $('nm').focus(); return; }
