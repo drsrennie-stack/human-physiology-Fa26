@@ -79,8 +79,8 @@ summary{font-family:"Open Sans",system-ui,sans-serif;font-weight:800;font-size:2
     var x = '?unit=' + u.id;
     return [
       { kind: 'Quiz', title: u.name + ' | Mastery Check', set: ['50 points, 38 minutes, 1 attempt. Picks 25 of 50.', 'Due ' + D.dueText(u) + '. Available until 24 hours later.'], html: button(D.canvas(u.id, 'mastery'), 'Open in Canvas') },
-      { kind: 'Quiz', title: u.name + ' | Lecture Teach-Back', set: ['25 points, 15 minutes, 1 attempt. Picks 1.'], html: button(D.canvas(u.id, 'lecture'), 'Open in Canvas') },
-      { kind: 'Quiz', title: u.name + ' | Lab Teach-Back', set: ['25 points, 15 minutes, 1 attempt. Picks 1.'], html: button(D.canvas(u.id, 'lab'), 'Open in Canvas') },
+      { kind: 'Quiz', title: u.name + ' | Lecture Teach-Back', set: ['25 points, 10 minutes, 1 attempt. Picks 1.'], html: button(D.canvas(u.id, 'lecture'), 'Open in Canvas') },
+      { kind: 'Quiz', title: u.name + ' | Lab Teach-Back', set: ['25 points, ' + (u.id === 'acidbase' ? 12 : 10) + ' minutes, 1 attempt. Picks 1.'], html: button(D.canvas(u.id, 'lab'), 'Open in Canvas') },
       { kind: 'Discussion', title: u.name + ' | Discussion', set: ['Graded discussion, 20 points', 'Due ' + D.dueText(u) + '. Available until 24 hours later.', 'Students must post before they see replies.'],
         html: '<h3>' + u.name + ' discussion</h3><p><strong>This discussion is about how you learned, not about the physiology. Answer all three in one post, in your own words.</strong></p><ol>' + u.disc.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol><p>Do not post your Teach-Back questions or your answers to them.</p>' +
           '<p><strong>Then reply to two classmates. Both replies are graded.</strong></p><ul><li>Say what you will take from the way they studied.</li><li>Offer one suggestion, or ask one question about how they did it.</li></ul><p><strong>20 points.</strong> Due at 10:00 pm. Up to 24 hours late earns half credit, and after that it closes.</p>' + button(D.canvas(u.id, 'discussion'), 'Open in Canvas') }
