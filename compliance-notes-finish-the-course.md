@@ -15,7 +15,7 @@
    - 2.4.7 Focus visible: 3 px gold outline with offset on every focusable element.
    - 2.5.8 Target size: buttons and fields are at least 44 px tall.
    - 3.3.2 Labels: every input, select and code box has a label joined with for and id.
-   - 4.1.3 Status messages: the Teach-Back link area is an aria-live region and takes focus when it fills. The name error is announced there. Copy buttons announce "Copied".
+   - 4.1.3 Status messages: Copy buttons announce "Copied".
    - Reduced motion: the only transition is a button color change, wrapped in prefers-reduced-motion.
 
 3. Color contrast audit (new pages)
@@ -34,7 +34,7 @@
    learning-guide.html keeps its existing colors and components. Only the rows and the wording for units 2 to 7 changed.
 
 4. Keyboard flow verified
-   Skip link, then each card in page order. On the Teach-Back sheet: name field, Get my Teach-Back, Open my Teach-Back. On the study guide: Print. No traps.
+   Skip link, then each card in page order. The Teach-Back sheet has no form fields now (the link is in the Canvas quiz). On the study guide: Print. No traps.
 
 5. Screen reader testing
    Checked by automated render in headless Chromium: no script errors, no missing labels, no skipped headings, no duplicate ids, no italics. Not yet read through with VoiceOver or NVDA by a person.

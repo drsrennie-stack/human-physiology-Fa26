@@ -2,7 +2,7 @@
    Builds the finish-the-course pages from bio005-demo-data.js.
    demo-overview.html                              how each remaining unit works
    demo-study.html?unit=vessels                    the optional study guide
-   demo-teachback.html?unit=vessels&part=lecture   or part=lab: opens the student's Teach-Back in chalkcast
+   demo-teachback.html?unit=vessels&part=lecture   or part=lab: Teach-Back rules and grading. The link itself is in the Canvas quiz
    demo-discussion.html?unit=vessels               the graded discussion */
 (function () {
   var D = window.B5DEMO, page = document.body.getAttribute('data-page');
@@ -57,11 +57,11 @@
     main.innerHTML =
       step('01', 'Before you open it', 'Get ready', '<ul class="tight"><li>' + (lec ? 'Finish the lecture video and the notes first.' : 'Finish PhysioEx first: ' + esc(U.px) + '.') + '</li>' +
         '<li>Use a computer with a camera and a microphone, in Chrome, Edge or Safari.</li><li>You may have your own handwritten study page in front of you. Close everything else.</li>' +
-        '<li>This is part of your Mastery Check. Open it from the Teach-Back question inside the Mastery Check, and keep that tab open. Its timer keeps running.</li><li><b>Your question appears when you press Begin Defense.</b> Recording starts at the same moment.</li><li><b>One attempt, ' + MIN + ' minutes.</b> You cannot pause or start over.</li>' +
+        '<li>This is part of your Mastery Check in Canvas. Keep the Canvas tab open. Its timer keeps running.</li><li><b>Your question appears when you press Begin Defense.</b> Recording starts at the same moment.</li><li><b>One attempt, ' + MIN + ' minutes.</b> You cannot pause or start over.</li>' +
         '<li>Answer out loud. You can draw on the whiteboard as you explain.</li>' + (lec ? '' : '<li>No calculating is needed. Any numbers are given to you.</li>') +
         '<li>Have an approved accommodation? Contact me before you open it.</li></ul>') +
-      step('02', 'Open it', 'Open your Teach-Back', '<p>Type your name the way it appears in Canvas.</p><div class="form noprint"><div><label for="nm">Your first and last name</label><input type="text" id="nm" autocomplete="name"></div>' +
-        '<div><button type="button" class="btn" id="go">Get my Teach-Back</button></div></div><div id="out" tabindex="-1" aria-live="polite"></div>', 'keep') +
+      /* Nov 28 2026, Scrubs: the Teach-Back link now lives inside the Mastery Check in Canvas, drawn for each student. No name box here. */
+      step('02', 'Open it', 'Open it from Canvas', '<ul class="tight"><li>Go to Canvas and start the Mastery Check for this unit.</li><li>The ' + (lec ? 'Lecture' : 'Lab') + ' Teach-Back question has your link. Press it, then press Begin Defense.</li></ul>') +
       step('03', 'Turn it in', 'After you finish', '<ul class="tight"><li>Press Finish, then download your video.</li><li>Go back to your Mastery Check tab in Canvas and upload the video to the ' + (lec ? 'Lecture' : 'Lab') + ' Teach-Back question.</li></ul>') +
       /* Nov 28 2026, Scrubs: Teach-Backs are straight points, 25 each. No 70 to 100 percent levels. */
       '<section class="card"><p class="kicker">How it is graded</p><h2>25 points</h2><p>You earn points for what you teach correctly. A full answer does these things:</p><ul class="tight">' +
@@ -72,17 +72,6 @@
         'Explains why, using the physiology the experiment shows.',
         'Gets the prediction or interpretation right and connects it to a real person.']).map(function (x) { return '<li>' + x + '</li>'; }).join('') +
       '</ul><p class="note">This Teach-Back is 25 of the 100 points in your Mastery Check.</p></section>' + others('demo-teachback.html', '&part=' + part) + sig();
-    $('go').addEventListener('click', function () {
-      var nm = $('nm').value.trim(), out = $('out');
-      if (D.norm(nm).length < 4 || nm.indexOf(' ') < 0) { out.innerHTML = '<p class="err">Type your first and last name, the way it appears in Canvas.</p>'; $('nm').focus(); return; }
-      var tb = D.teachback(U.id, part, nm, 1);
-      D.teachbackLink(tb).then(function (link) {
-        if (!link) { out.innerHTML = '<p class="err">This browser cannot open the Teach-Back. Use a current version of Chrome, Edge or Safari on a computer.</p>'; return; }
-        out.innerHTML = '<div class="sheet"><div class="who"><span>' + esc(nm) + '</span><span>Code ' + tb.code + '</span></div><p class="kicker">' + esc(tb.title) + '</p>' +
-          '<p class="ask">Ready? The question shows after you press Begin Defense inside the studio.</p><div class="btnrow"><a class="btn go" target="_blank" rel="noopener" href="' + esc(link) + '">Open my Teach-Back<span class="sr"> (opens in a new tab)</span></a></div></div>';
-        out.focus();
-      });
-    });
   }
 
   /* ---------------- DISCUSSION ---------------- */
