@@ -232,7 +232,7 @@ html,body{margin:0;background:var(--page);color:var(--deep);font-family:"Plus Ja
     return '<li' + (isNew ? ' class="point"' : '') + '><a href="' + esc(url) + '"' + attrs(url) + '>'
       + (isNew ? '<span class="pointarrow" aria-hidden="true"><svg viewBox="0 0 48 28" width="48" height="28"><path d="M3 14h34M27 4l10 10-10 10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>New</b></span><span class="sr">New: </span>' : '')
       + '<span class="li ' + (col || '') + '" aria-hidden="true">' + svg(ic) + '</span><span class="tx">' + esc(label) + '</span>'
-      + (pill ? '<span class="pill ' + ({ 'Required': 'req', 'Recommended': 'rec', 'Pre-work': 'pre', 'Reference': 'ref' }[pill] || '') + '">' + esc(pill) + '</span>' : '')
+      + (pill ? '<span class="pill ' + ({ 'Required': 'req', 'Recommended': 'rec', 'Pre-work': 'pre', 'Reference': 'ref', 'Optional': 'ref', 'Start here': 'rec' }[pill] || '') + '">' + esc(pill) + '</span>' : '')
       + '<span class="ar" aria-hidden="true">' + (ext ? '&#8599;' : '&#8594;') + '</span>' + (ext ? '<span class="sr"> (opens in a new tab)</span>' : '') + '</a></li>';
   }
   function ROW(n, tint, wantTxt, big, rest, desc, links, wide, extra) {
@@ -356,7 +356,7 @@ html,body{margin:0;background:var(--page);color:var(--deep);font-family:"Plus Ja
     return '<section class="plan" aria-labelledby="planH"><p class="pk">Unit ' + (i + 1) + ' of ' + weeks.length + (w.pathway ? ' · due ' + longDay(aim(i)) + ' at 10:00 pm' : ' · aim to finish by ' + longDay(aim(i))) + (w.pathway ? ' · about 6 to 8 hours' : (w.hours ? ' · ' + esc(w.hours) : '')) + '</p><h2 id="planH"><span>' + esc(w.title) + '</span></h2>' +
       '<div class="pbar" role="progressbar" aria-label="' + esc(w.title) + ' progress" aria-valuemin="0" aria-valuemax="' + c[1] + '" aria-valuenow="' + c[0] + '"><span style="width:' + pct + '%"></span></div>' +
       '<p class="ptxt" id="planTxt" aria-live="polite">' + c[0] + ' of ' + c[1] + ' done</p>' +
-      '<p class="tiny">' + (w.pathway ? 'Watch the lecture and read the notes, run PhysioEx, then do the Mastery Check, the two Teach-Backs and the discussion.' : 'Watch the lecture and read the notes first, then the assignments in any order.') + ' Check Done as you finish each one. <button type="button" class="clr" id="planClr">Clear my checks for this unit</button></p></section>';
+      '<p class="tiny">' + (w.pathway ? 'Open the study guide, then watch the lecture and read the notes, run PhysioEx, and do the Mastery Check, the two Teach-Backs and the discussion.' : 'Watch the lecture and read the notes first, then the assignments in any order.') + ' Check Done as you finish each one. <button type="button" class="clr" id="planClr">Clear my checks for this unit</button></p></section>';
   }
   function wireChecks(w) {
     var box = document.getElementById('rows');
@@ -429,15 +429,16 @@ html,body{margin:0;background:var(--page);color:var(--deep);font-family:"Plus Ja
       /* Nov 28 2026, Scrubs: lecture material, PhysioEx, an optional study guide, then four graded items. Every link once. */
       var uid = UNIT_ID[w.wk], pdfs = tn.map(function (n) { return L('Notes to print (PDF)' + (tn.length > 1 ? ': ' + n.label : ''), n.pdf, 'print', '', 'Reference'); });
       rows = unitHead(w)
-        + ROW(1, 't1', 'Learn it', 'Lecture material', '', 'Watch the lecture and read the written notes. The Mastery Check questions and your Lecture Teach-Back both come from them.', preWork(w).map(function (x) { return CK(x, w.wk); }).concat(['<li class="opt">If you want them</li>'], pdfs))
-        + ROW(2, 't4', 'Then the lab', 'PhysioEx', '', 'Run these in Mastering A&P. They are not graded here. Your Lab Teach-Back comes from them.', labWork(w).map(function (x) { return CK(x, w.wk); }))
-        + ROW(3, 't5', 'Before the lecture', 'Study guide', '', 'It lists what to be able to explain from the lecture and from PhysioEx. Optional, and not turned in.', [
+        + ROW(1, 't5', 'Start here', 'Study guide', '', 'Open this first and keep it beside you while you watch the lecture, read the notes and run PhysioEx. It lists what to be able to explain. Not turned in.', [
             '<li class="starthere"><span class="tag">Start here <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v15M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>',
-            L('Study guide for this unit', 'demo-study.html?unit=' + uid, 'target', 'g', 'Recommended'),
-            L('Rx Cards for this unit', A.rx + '?week=' + w.wk + '&only=1', 'cards', 't', 'Reference'),
-            L('Practice exam for this unit', w.practice, 'exam', 'g', 'Reference')])
-        + ROW(4, 't2', 'Graded', 'Four things to turn in', '', 'These four are your grade for the unit: 120 points. All four are in Canvas. The two Teach-Backs together count as much as the 25 questions, and you cannot see a Teach-Back question ahead of time.', assignments(w).map(function (x) { return CK(x, w.wk); }).concat(window.B5DEMO ? ['<li class="opt">New to the recording tool?</li>', L('Practice Teach-Back, not graded: go to Canvas', window.B5DEMO.PRACTICE, 'video', 't', 'Recommended')] : []), true, 'graded')
-        + ROW(5, 't6', 'Need', 'Help', ' with something?', 'Everything is online, so questions go on the Virtual Office board where the whole class can read the answer.', [
+            L('Study guide for this unit', 'demo-study.html?unit=' + uid, 'target', 'g', 'Start here')])
+        + ROW(2, 't1', 'Learn it', 'Lecture material', '', 'Watch the lecture and read the written notes. The Mastery Check questions and your Lecture Teach-Back both come from them.', preWork(w).map(function (x) { return CK(x, w.wk); }).concat(['<li class="opt">If you want them</li>'], pdfs))
+        + ROW(3, 't4', 'Then the lab', 'PhysioEx', '', 'Run these in Mastering A&P. They are not graded here. Your Lab Teach-Back comes from them.', labWork(w).map(function (x) { return CK(x, w.wk); }), true)
+        + ROW(4, 't3', 'Optional practice', 'Before the Mastery Check', '', 'Use these to test yourself once you have been through the material. Optional, and not graded.', [
+            L('Rx Cards for this unit', A.rx + '?week=' + w.wk + '&only=1', 'cards', 't', 'Optional'),
+            L('Practice exam for this unit', w.practice, 'exam', 'g', 'Optional')])
+        + ROW(5, 't2', 'Graded', 'Four things to turn in', '', 'These four are your grade for the unit: 120 points. All four are in Canvas. The two Teach-Backs together count as much as the 25 questions, and you cannot see a Teach-Back question ahead of time.', assignments(w).map(function (x) { return CK(x, w.wk); }).concat(window.B5DEMO ? ['<li class="opt">New to the recording tool?</li>', L('Practice Teach-Back, not graded: go to Canvas', window.B5DEMO.PRACTICE, 'video', 't', 'Recommended')] : []), true, 'graded')
+        + ROW(6, 't6', 'Need', 'Help', ' with something?', 'Everything is online, so questions go on the Virtual Office board where the whole class can read the answer.', [
             L('Virtual Office, the question board', D.virtualOffice, 'chat', 't'),
             L('How the rest of the course works', 'demo-overview.html', 'doc', ''),
             L('Accessibility', A.accessibility, 'access', 'b')]);
