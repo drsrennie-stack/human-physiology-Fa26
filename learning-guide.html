@@ -145,10 +145,10 @@ html,body{margin:0;background:var(--page);color:var(--deep);font-family:"Plus Ja
       <h1>BIO 005<span class="sm">Human Physiology Learning Guide</span></h1>
     </div>
     <img class="logo" src="icon.svg" width="64" height="76" alt="">
-    <p class="words">Pre-work · Assignments · Notes · Videos · Learning tools</p>
+    <p class="words">Lecture material · PhysioEx · Study guide · Graded work</p>
     <ul class="stats" id="stats" aria-label="Where we are in the course"></ul>
     <div class="online">
-      <span><b>Everything is online.</b> Plan on 16 to 20 hours a week. That is about two units a week.</span>
+      <span><b>Everything is online.</b> From Blood Vessel Physiology on, one unit is due every two class days.</span>
       <label for="wkSel">Show me <select id="wkSel"></select></label>
     </div>
   </div>
@@ -165,6 +165,7 @@ html,body{margin:0;background:var(--page);color:var(--deep);font-family:"Plus Ja
 </main>
 
 <script src="bio005-part2-data.js"></script>
+<script src="bio005-demo-data.js"></script>
 <script>
 (function () {
   var D = window.BIO005_PART2; if (!D) { return; }
@@ -218,8 +219,8 @@ html,body{margin:0;background:var(--page);color:var(--deep);font-family:"Plus Ja
       + (pill ? '<span class="pill ' + ({ 'Required': 'req', 'Recommended': 'rec', 'Pre-work': 'pre', 'Reference': 'ref' }[pill] || '') + '">' + esc(pill) + '</span>' : '')
       + '<span class="ar" aria-hidden="true">' + (ext ? '&#8599;' : '&#8594;') + '</span>' + (ext ? '<span class="sr"> (opens in a new tab)</span>' : '') + '</a></li>';
   }
-  function ROW(n, tint, wantTxt, big, rest, desc, links) {
-    return '<section class="row ' + tint + (n < 3 ? ' wide' : '') + '" aria-labelledby="q' + n + '"><div class="q"><span class="n" aria-hidden="true">' + n + '</span>'
+  function ROW(n, tint, wantTxt, big, rest, desc, links, wide) {
+    return '<section class="row ' + tint + (n < 3 || wide ? ' wide' : '') + '" aria-labelledby="q' + n + '"><div class="q"><span class="n" aria-hidden="true">' + n + '</span>'
       + '<div><p class="want">' + esc(wantTxt) + '</p><h2 id="q' + n + '"><span class="big">' + esc(big) + '</span>' + esc(rest) + '</h2></div>'
       + '<p class="d">' + esc(desc) + '</p></div><ul class="ls">' + links.join('') + '</ul></section>';
   }
@@ -249,14 +250,10 @@ html,body{margin:0;background:var(--page);color:var(--deep);font-family:"Plus Ja
   function assignments(w) {
     var a = [];
     if (w.pathway) {
-      a.push(T(it(w.drawing.label, w.drawing.url, 'pen', 't', 'Required'), w, 'drawing'));
-      a.push(T(it(w.cases.label, w.cases.url, 'note', 't', 'Required'), w, 'cases'));
-      a.push(T(it(labName(w), w.lab.url, 'flask', 'b', 'Required', 'lab'), w, 'lab'));
-      if (w.stations) a.push(T(it(w.stations.label, w.stations.url, 'flask', 'b', 'Required'), w, 'stations'));
-      if (w.project && w.project.url) a.push(it(w.project.label, w.project.url, 'grid', 't', 'Required'));
-      if (w.discussion && w.discussion.url) a.push(T(it(w.discussion.label, w.discussion.url, 'chat', 't', 'Required'), w, 'discussion'));
-      a.push(T(it('Rx Cards for this topic', A.rx + '?week=' + w.wk, 'cards', 't', 'Required', 'Rx Cards this week'), w, 'rx'));
-      a.push(T(it('Mastery Check', w.mastery, 'target', 'g', 'Required'), w, 'mastery'));
+      /* Nov 28 2026, Scrubs: from Blood Vessels on, two graded items a unit. The two Teach-Backs are inside the Mastery Check. PhysioEx is the lab and is not graded here. */
+      var uid = UNIT_ID[w.wk], x;
+x = it('Mastery Check, 100 points', window.B5DEMO ? window.B5DEMO.canvas(uid, 'mastery') : w.mastery, 'target', 'g', 'Required', 'mastery2'); x.time = '25 questions, then a Lecture Teach-Back and a Lab Teach-Back. 60 minutes, one attempt'; a.push(x);
+      x = it('Discussion, 20 points', 'demo-discussion.html?unit=' + uid, 'chat', 't', 'Required', 'disc2'); x.time = 'one post and two graded replies'; a.push(x);
     } else {
       a.push(T(it('Rx Cards for this topic', A.rx + '?week=' + w.wk, 'cards', 't', 'Required', 'Rx Cards this week'), w, 'rx'));
       a.push(T(it(labName(w), w.lab.url, 'flask', 'b', 'Required', 'lab'), w, 'lab'));
@@ -271,7 +268,14 @@ html,body{margin:0;background:var(--page);color:var(--deep);font-family:"Plus Ja
     r.push(L('Competencies with prompts', w.prompts, 'target', 'b', 'Recommended'));
     return '<li class="opt">Optional: make it stick</li>' + r.join('');
   }
-  function checkable(w) { return preWork(w).concat(assignments(w)); }
+  /* Nov 28 2026: PhysioEx is the lab for the units from Blood Vessels on. */
+  var UNIT_ID = { 10: 'vessels', 11: 'blood', 12: 'digestion', 13: 'breathing', 14: 'kidney', 15: 'acidbase' };
+  function labWork(w) {
+    if (!w.pathway) return [];
+    var u = window.B5DEMO && window.B5DEMO.unit(UNIT_ID[w.wk]);
+    return [it('PhysioEx ' + (u ? u.px : 'for this unit'), 'https://mlm.pearson.com', 'flask', 'b', '', 'physioex')];
+  }
+  function checkable(w) { return preWork(w).concat(labWork(w), assignments(w)); }
   /* items not posted yet still count, so a unit is only done once all of it is posted and checked */
   function counts(w) { var p = prog()[w.wk] || {}, st = checkable(w); return [st.filter(function (x) { return x.url && p[x.key]; }).length, st.length]; }
   function isDone(w) { var c = counts(w); return c[1] > 0 && c[0] === c[1]; }
@@ -279,7 +283,9 @@ html,body{margin:0;background:var(--page);color:var(--deep);font-family:"Plus Ja
   /* Nov 11 2026: the units are spread evenly from the start of Part 2 to the due date, so the last one lands on December 9. */
   var SPAN = D.pace.end ? Math.round((pd(D.pace.end) - P0) / 86400000) + 1 : D.pace.days * weeks.length;
   /* Nov 12 2026, Scrubs: pace by hours. 16 to 20 hours a week is about two units a week, with a full week for the heart. */
-  function aim(i) { if (D.pace.aims && D.pace.aims[i]) return pd(D.pace.aims[i]); var d = new Date(P0); d.setDate(d.getDate() + Math.round(SPAN * (i + 1) / weeks.length) - 1); return d; }
+  /* Nov 28 2026, Scrubs: due dates are back. Units from Blood Vessels on use the due date in bio005-demo-data.js. */
+  function dueOf(w) { var u = w && w.pathway && window.B5DEMO && window.B5DEMO.unit(UNIT_ID[w.wk]); return u ? window.B5DEMO.dueDate(u) : null; }
+  function aim(i) { var du = dueOf(weeks[i]); if (du) return du; if (D.pace.aims && D.pace.aims[i]) return pd(D.pace.aims[i]); var d = new Date(P0); d.setDate(d.getDate() + Math.round(SPAN * (i + 1) / weeks.length) - 1); return d; }
   function U(w) { return 'Unit ' + (weeks.indexOf(w) + 1); }
   function longDay(d) { return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }
   function firstOpen() { for (var i = 0; i < weeks.length; i++) { if (!isDone(weeks[i])) return weeks[i]; } return weeks[weeks.length - 1]; }
@@ -297,35 +303,36 @@ html,body{margin:0;background:var(--page);color:var(--deep);font-family:"Plus Ja
     var done = 0; for (var i = 0; i < weeks.length && isDone(weeks[i]); i++) done++;
     var expect = 0; weeks.forEach(function (w, i) { if (aim(i) < today) expect++; });
     var left = weeks.length - done, next = weeks[Math.min(done, weeks.length - 1)], ni = Math.min(done, weeks.length - 1);
-    var m2 = pd(D.midterm2.opens), dl = Math.max(0, Math.round((m2 - today) / 86400000));
-    var msg;
-    if (!left) msg = '<b>Every unit is checked off.</b> Spend the time before ' + esc(D.midterm2.label) + ' on review.';
+        var msg;
+    if (!left) msg = '<b>Every unit is checked off.</b>';
     else if (done >= expect) msg = '<b>You are on pace.</b> Next: finish ' + esc(next.title) + ' by ' + longDay(aim(ni)) + '.';
-    else msg = '<b>You are ' + (expect - done) + ' unit' + (expect - done === 1 ? '' : 's') + ' behind the pace.</b> Finish ' + esc(next.title) + ' next. You have ' + left + ' unit' + (left === 1 ? '' : 's') + ' left. Everything is due Wednesday, December 9.';
+    else msg = '<b>You are ' + (expect - done) + ' unit' + (expect - done === 1 ? '' : 's') + ' behind the pace.</b> Finish ' + esc(next.title) + ' next. You have ' + left + ' unit' + (left === 1 ? '' : 's') + ' left.';
     var li = weeks.map(function (w, i) {
       var c = counts(w), pct = c[1] ? Math.round(100 * c[0] / c[1]) : 0, st = isDone(w) ? 'Done' : c[0] ? c[0] + ' of ' + c[1] + ' done' : 'Not started';
       var late = !isDone(w) && aim(i) < today;
       return '<li' + (isDone(w) ? ' class="done"' : '') + '><button type="button" data-wk="' + w.wk + '"><span class="pw">' + U(w) + '<span class="pt">' + esc(w.title) + '</span></span>' +
-        '<span class="pa">Aim to finish by<b>' + fmt(aim(i)) + '</b>' + (w.hours ? '<span class="ph">' + esc(w.hours) + '</span>' : '') + '</span><span class="ps' + (late ? ' late' : '') + '">' + st + (late ? ', past the aim date' : '') + '</span>' +
+        '<span class="pa">' + (w.pathway ? 'Due, 10:00 pm' : 'Aim to finish by') + '<b>' + (w.pathway ? dayName(aim(i)).slice(0, 3) + ', ' : '') + fmt(aim(i)) + '</b>' + (w.pathway ? '<span class="ph">about 6 to 8 hours</span>' : (w.hours ? '<span class="ph">' + esc(w.hours) + '</span>' : '')) + '</span><span class="ps' + (late ? ' late' : '') + '">' + st + (late ? (w.pathway ? ', past due' : ', past the aim date') : '') + '</span>' +
         '<span class="mini" aria-hidden="true"><span style="width:' + pct + '%"></span></span></button></li>';
     }).join('');
     return '<section class="plan pace" aria-labelledby="paceH"><p class="pk">Pace yourself</p><h2 id="paceH">Your units <span>left</span></h2>' +
-      '<p class="lead"><b>Everything is due Wednesday, December 9 at 10:00 pm.</b> Pace yourself by hours, not days. This is an accelerated course, so plan on 16 to 20 hours a week. Units are not all the same size. Some are lighter and some are heavier, and each unit shows about how many hours it takes. At 16 to 20 hours a week, that works out to about two units a week. Heart Physiology is one of the heaviest, about 12 hours plus Rx Cards, so it gets a full week. Rx Cards take about 35 minutes a day, every day. At that pace you finish by Sunday, December 6, with a few days to spare. ' + esc(D.midterm2.label) + ' is separate: it opens ' + longDay(m2) + ' and closes ' + longDay(pd(D.midterm2.closes)) + '. Saving several units for the last week will not work: there is too much to get through.</p>' +
+      '<p class="lead"><b>Each unit now has its own due date.</b> From Blood Vessel Physiology on, one unit is due every two class days at 10:00 pm. Nothing is due on a weekend. Each unit is the lecture material, PhysioEx and two graded items, about 6 to 8 hours in all. The dates are in the list below.</p>' +
       '<ul class="rules" aria-label="How the rest of the term works">' +
-        '<li><b>Work at your own pace.</b> There are no weekly deadlines. All seven units are due December 9 at 10:00 pm. Only the midterm comes after that.</li>' +
-        '<li><b>Plan by hours.</b> 16 to 20 hours a week, including about 35 minutes a day of Rx Cards. Each unit and each assignment shows about how long it takes.</li>' +
-        '<li><b>One unit at a time.</b> The next unit opens in Canvas after everything in the unit before it is turned in and graded at 70% or higher.</li>' +
-        '<li><b>Turn work in as you finish it.</b> Each unit has to be graded before the next one opens, so leaving units for the last week means running out of time.</li>' +
-        '<li><b>One revision per assignment,</b> worth up to 90%. Blank pages, or work turned in just to open the next unit, earn a zero.</li></ul>' +
+        '<li><b>Due dates.</b> Everything in a unit is due at 10:00 pm on its date.</li>' +
+        '<li><b>Late work.</b> Up to 24 hours late earns half credit. More than 24 hours late earns a zero.</li>' +
+        '<li><b>Weekends.</b> Nothing is due on a Saturday or Sunday. If you work, or your week is full, use them to work ahead.</li>' +
+        '<li><b>What is graded.</b> In each unit from Blood Vessel Physiology on: a Mastery Check (100 points) and a discussion (20 points). The Mastery Check is 25 questions (50 points), a Lecture Teach-Back (25) and a Lab Teach-Back (25).</li>' +
+        '<li><b>One attempt.</b> The Mastery Check is 60 minutes and one attempt, with both Teach-Backs inside it.</li>' +
+        '<li><b>No final exam.</b></li>' +
+        '<li><b>Heart Physiology</b> keeps its original assignments.</li></ul>' +
       '<p class="ptxt" aria-live="polite">' + msg + '</p><ol class="units">' + li + '</ol>' +
-      '<p class="tiny">This tracker uses the Done boxes you check on this page, saved in this browser only. Canvas opens each unit once everything in the unit before it is turned in and graded.</p></section>';
+      '<p class="tiny">This tracker uses the Done boxes you check on this page, saved in this browser only.</p></section>';
   }
   function unitHead(w) {
     var c = counts(w), pct = c[1] ? Math.round(100 * c[0] / c[1]) : 0, i = weeks.indexOf(w);
-    return '<section class="plan" aria-labelledby="planH"><p class="pk">Unit ' + (i + 1) + ' of ' + weeks.length + ' · aim to finish by ' + longDay(aim(i)) + (w.hours ? ' · ' + esc(w.hours) : '') + '</p><h2 id="planH"><span>' + esc(w.title) + '</span></h2>' +
+    return '<section class="plan" aria-labelledby="planH"><p class="pk">Unit ' + (i + 1) + ' of ' + weeks.length + (w.pathway ? ' · due ' + longDay(aim(i)) + ' at 10:00 pm' : ' · aim to finish by ' + longDay(aim(i))) + (w.pathway ? ' · about 6 to 8 hours' : (w.hours ? ' · ' + esc(w.hours) : '')) + '</p><h2 id="planH"><span>' + esc(w.title) + '</span></h2>' +
       '<div class="pbar" role="progressbar" aria-label="' + esc(w.title) + ' progress" aria-valuemin="0" aria-valuemax="' + c[1] + '" aria-valuenow="' + c[0] + '"><span style="width:' + pct + '%"></span></div>' +
       '<p class="ptxt" id="planTxt" aria-live="polite">' + c[0] + ' of ' + c[1] + ' done</p>' +
-      '<p class="tiny">Watch the lecture and read the notes first, then the assignments in any order. Check Done as you finish each one. <button type="button" class="clr" id="planClr">Clear my checks for this unit</button></p></section>';
+      '<p class="tiny">' + (w.pathway ? 'Watch the lecture and read the notes, run PhysioEx, then do the Mastery Check and the discussion.' : 'Watch the lecture and read the notes first, then the assignments in any order.') + ' Check Done as you finish each one. <button type="button" class="clr" id="planClr">Clear my checks for this unit</button></p></section>';
   }
   function wireChecks(w) {
     var box = document.getElementById('rows');
@@ -360,15 +367,18 @@ html,body{margin:0;background:var(--page);color:var(--deep);font-family:"Plus Ja
     });
   }
   function stats() {
-    var m2 = pd(D.midterm2.opens), days = Math.round((m2 - today) / 86400000), done = 0;
+    var done = 0;
     for (var i = 0; i < weeks.length && isDone(weeks[i]); i++) done++;
     var nx = firstOpen();
+    /* the next due date that has not passed, among the units not yet checked off */
+    var nd = null, ndw = null; weeks.forEach(function (w) { var du = dueOf(w); if (du && !isDone(w) && du >= today && (!nd || du < nd)) { nd = du; ndw = w; } });
+    var days = nd ? Math.round((nd - today) / 86400000) : 0;
     document.getElementById('stats').innerHTML = [
       '<b>' + fmt(today) + '</b><span>Today · ' + dayName(today) + '</span>',
       '<b>' + U(nx) + '</b><span>Now: ' + esc(nx.title) + '</span>',
       '<b>' + done + ' of ' + weeks.length + '</b><span>Units done</span>',
-      '<b>' + fmt(m2) + '</b><span>' + esc(D.midterm2.label) + ' opens, closes ' + fmt(pd(D.midterm2.closes)) + '</span>',
-      '<b>' + (days > 0 ? days + ' day' + (days === 1 ? '' : 's') : (days === 0 ? 'Today' : 'Closed')) + '</b><span>Until ' + esc(D.midterm2.label) + '</span>'
+      nd ? '<b>' + fmt(nd) + '</b><span>Next due: ' + esc(ndw.title) + ', 10:00 pm</span>' : '<b>Done</b><span>No due dates left</span>',
+      nd ? '<b>' + (days > 0 ? days + ' day' + (days === 1 ? '' : 's') : 'Today') + '</b><span>Until the next due date</span>' : '<b>0 days</b><span>Until the next due date</span>'
     ].map(function (s) { return '<li class="stat">' + s + '</li>'; }).join('');
   }
 
@@ -390,7 +400,24 @@ html,body{margin:0;background:var(--page);color:var(--deep);font-family:"Plus Ja
     var adesc = w.pathway
       ? 'Any order. Pick a target on each one, 70, 80, 90 or 100 percent. Score at least 70% on each to open the next unit.'
       : 'Claim one Wiggers case and one cardiac lab case, draw them by hand, and post both in Discussion 9. Rx Cards are graded by how many cards you answer in each topic.';
-    var rows = unitHead(w)
+    var rows;
+    if (w.pathway) {
+      /* Nov 28 2026, Scrubs: lecture material, PhysioEx, an optional study guide, then four graded items. Every link once. */
+      var uid = UNIT_ID[w.wk], pdfs = tn.map(function (n) { return L('Notes to print (PDF)' + (tn.length > 1 ? ': ' + n.label : ''), n.pdf, 'print', '', 'Reference'); });
+      rows = unitHead(w)
+        + ROW(1, 't1', 'Do this first', 'Lecture material', '', 'Watch the lecture and read the written notes. The Mastery Check questions and your Lecture Teach-Back both come from them.', preWork(w).map(function (x) { return CK(x, w.wk); }).concat(['<li class="opt">If you want them</li>'], pdfs))
+        + ROW(2, 't4', 'Then the lab', 'PhysioEx', '', 'Run these in Mastering A&P. They are not graded here. Your Lab Teach-Back comes from them.', labWork(w).map(function (x) { return CK(x, w.wk); }))
+        + ROW(3, 't5', 'If it helps you', 'Study guide', '', 'What to be able to explain from the lecture and from PhysioEx. Optional, and not turned in.', [
+            L('Study guide for this unit', 'demo-study.html?unit=' + uid, 'target', 'g', 'Recommended'),
+            L('Rx Cards for this unit', A.rx + '?week=' + w.wk + '&only=1', 'cards', 't', 'Reference'),
+            L('Practice exam for this unit', w.practice, 'exam', 'g', 'Reference')])
+        + ROW(4, 't2', 'Graded', 'Two things to turn in', '', 'These two are your grade for the unit: 120 points. Inside the Mastery Check, the two Teach-Backs count as much as the 25 questions, and you cannot see a Teach-Back question ahead of time.', assignments(w).map(function (x) { return CK(x, w.wk); }), true)
+        + ROW(5, 't6', 'Need', 'Help', ' with something?', 'Everything is online, so questions go on the Virtual Office board where the whole class can read the answer.', [
+            L('Virtual Office, the question board', D.virtualOffice, 'chat', 't'),
+            L('How the rest of the course works', 'demo-overview.html', 'doc', ''),
+            L('Accessibility', A.accessibility, 'access', 'b')]);
+    } else {
+    rows = unitHead(w)
       + ROW(1, 't1', 'Do this first', 'Pre-work', '', 'Watch the lecture and read the written notes before any assignment. Everything you turn in this unit builds on them. The optional tools under the notes help it stick.', preWork(w).map(function (x) { return CK(x, w.wk); }).concat([reinforce(w)]))
       + ROW(2, 't2', 'Turn these in', 'Assignments', '', adesc, assignments(w).map(function (x) { return CK(x, w.wk); }))
       + ROW(3, 't3', 'Read and review', 'Your notes', '', 'The written notes for this unit, each part labeled with its competency numbers. Print the PDF if you like paper.', notes)
@@ -399,6 +426,7 @@ html,body{margin:0;background:var(--page);color:var(--deep);font-family:"Plus Ja
       + ROW(6, 't6', 'Need', 'Help', ' with something?', 'Everything is online, so questions go on the Virtual Office board where the whole class can read the answer.', [
           L('Virtual Office, the question board', D.virtualOffice, 'chat', 't'),
           L('Accessibility', A.accessibility, 'access', 'b')]);
+    }
     document.getElementById('rows').innerHTML = rows;
     wireChecks(w); drawPace(); weekCounts(); stats();
     document.getElementById('wkSel').value = String(w.wk);
