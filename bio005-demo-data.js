@@ -10,7 +10,7 @@ window.B5DEMO = (function () {
   var CANVAS_HOME = 'https://yccd.instructure.com/courses/42616/modules';
   var PRACTICE = 'https://yccd.instructure.com/courses/42616/quizzes/388772';
   var DUE_TIME = '10:00 pm';
-  var TB_SECONDS = 180;
+  var TB_SECONDS = 480; /* Nov 30 2026, Scrubs: 8 minutes to record, was 3. */
   var UNITS = [
  {
   "id": "heart",
