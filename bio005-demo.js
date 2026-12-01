@@ -44,7 +44,7 @@
     main.innerHTML =
       step('01', 'Lecture', 'Can you explain each of these out loud?', sect(U.study.lecture) + '<p class="note noprint"><a target="_top" href="' + U.notes + '">Notes for this unit</a></p>') +
       step('02', 'Lab', 'Can you predict each PhysioEx result, and say why?', '<p><b>Run:</b> ' + esc(U.px) + '</p>' + sect(U.study.lab)) +
-      step('03', 'Make it yours', 'The best way to use this page', '<ul class="tight"><li>Close your notes and answer one line out loud, or draw it.</li><li>Check yourself against the notes. Fix what you missed.</li><li>Write your own study page by hand. You may have it in front of you during your Teach-Backs.</li></ul>' +
+      step('03', 'Make it yours', 'The best way to use this page', '<ul class="tight"><li>Close your notes and answer one line out loud, or draw it.</li><li>Check yourself against the notes. Fix what you missed.</li><li>Write your own study page by hand. It is for studying only. No notes of any kind during the Mastery Check or either Teach-Back.</li></ul>' +
         '<div class="btnrow noprint"><button type="button" class="btn alt" id="pr">Print this study guide</button></div>') + others('demo-study.html') + sig();
   }
 
